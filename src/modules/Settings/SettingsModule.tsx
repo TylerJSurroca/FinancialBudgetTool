@@ -121,7 +121,7 @@ export const SettingsModule: React.FC = () => {
   const handleResetClick = () => {
     if (window.confirm('WARNING: Are you sure you want to reset your profile? This deletes all transaction history, stock holdings, and API configurations.')) {
       resetProfile();
-      setNewBalance('10000');
+      setNewBalance('0');
       setApiKeyInput('');
       setTestStatus('idle');
       setTestMsg('');

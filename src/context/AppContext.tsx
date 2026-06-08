@@ -52,38 +52,32 @@ const INITIAL_STOCKS: Record<string, StockQuote> = {
 };
 
 const DEFAULT_CATEGORIES: BudgetCategory[] = [
-  { name: 'Food', limit: 500, spent: 125.50, color: '#00d2c4', isCustom: false },
-  { name: 'Tech & Gadgets', limit: 800, spent: 450.00, color: '#00a8e8', isCustom: false },
-  { name: 'Living Expenses', limit: 1500, spent: 1200.00, color: '#4fc3f7', isCustom: false },
-  { name: 'Entertainment', limit: 300, spent: 85.00, color: '#ffb74d', isCustom: false },
+  { name: 'Food', limit: 500, spent: 0, color: '#00d2c4', isCustom: false },
+  { name: 'Tech & Gadgets', limit: 800, spent: 0, color: '#00a8e8', isCustom: false },
+  { name: 'Living Expenses', limit: 1500, spent: 0, color: '#4fc3f7', isCustom: false },
+  { name: 'Entertainment', limit: 300, spent: 0, color: '#ffb74d', isCustom: false },
   { name: 'Investments', limit: 1000, spent: 0, color: '#00e676', isCustom: false },
 ];
 
-const INITIAL_TRANSACTIONS: Transaction[] = [
-  { id: '1', amount: 125.50, description: 'Weekly Groceries', category: 'Food', type: 'expense', date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() },
-  { id: '2', amount: 450.00, description: 'Mechanical Keyboard & Desk Mat', category: 'Tech & Gadgets', type: 'expense', date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString() },
-  { id: '3', amount: 1200.00, description: 'Monthly Rent', category: 'Living Expenses', type: 'expense', date: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString() },
-  { id: '4', amount: 85.00, description: 'Movie night & snacks', category: 'Entertainment', type: 'expense', date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() },
-  { id: '5', amount: 2500.00, description: 'Bi-weekly Salary', category: 'Income', type: 'income', date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
-];
+
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [balance, setBalanceState] = useState<number>(() => {
     try {
       const saved = localStorage.getItem('nl_balance');
-      const val = saved ? parseFloat(saved) : 10000;
-      return isNaN(val) ? 10000 : val;
+      const val = saved ? parseFloat(saved) : 0;
+      return isNaN(val) ? 0 : val;
     } catch {
-      return 10000;
+      return 0;
     }
   });
 
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
     try {
       const saved = localStorage.getItem('nl_transactions');
-      return saved ? JSON.parse(saved) : INITIAL_TRANSACTIONS;
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return INITIAL_TRANSACTIONS;
+      return [];
     }
   });
 
@@ -99,10 +93,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [holdings, setHoldings] = useState<Holding[]>(() => {
     try {
       const saved = localStorage.getItem('nl_holdings');
-      return saved ? JSON.parse(saved) : [
-        { symbol: 'AAPL', shares: 5, averageBuyPrice: 180.00, totalCost: 900.00 },
-        { symbol: 'NVDA', shares: 2, averageBuyPrice: 850.00, totalCost: 1700.00 },
-      ];
+      return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
     }
@@ -111,10 +102,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [investmentTransactions, setInvestmentTransactions] = useState<InvestmentTransaction[]>(() => {
     try {
       const saved = localStorage.getItem('nl_inv_transactions');
-      return saved ? JSON.parse(saved) : [
-        { id: 'inv-1', symbol: 'AAPL', type: 'buy', shares: 5, price: 180.00, date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() },
-        { id: 'inv-2', symbol: 'NVDA', type: 'buy', shares: 2, price: 850.00, date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
-      ];
+      return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
     }
@@ -141,6 +129,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Auth & cloud sync states
   const [user, setUser] = useState<User | null>(null);
   const [loadingAuth, setLoadingAuth] = useState<boolean>(true);
+  const [isGuestDataLoaded, setIsGuestDataLoaded] = useState<boolean>(true);
 
   // Authentication state listener
   useEffect(() => {
@@ -152,6 +141,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setLoadingAuth(true);
       if (currentUser) {
+        setIsGuestDataLoaded(false); // Disable guest local storage persistence
         setUser(currentUser);
         const firestoreDb = db;
         if (firestoreDb) {
@@ -195,22 +185,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const savedKey = localStorage.getItem('nl_finnhub_key');
           const savedTheme = localStorage.getItem('nl_theme');
 
-          setBalanceState(savedBalance ? parseFloat(savedBalance) : 10000);
-          setTransactions(savedTx ? JSON.parse(savedTx) : INITIAL_TRANSACTIONS);
+          setBalanceState(savedBalance ? parseFloat(savedBalance) : 0);
+          setTransactions(savedTx ? JSON.parse(savedTx) : []);
           setBudgetCategories(savedCat ? JSON.parse(savedCat) : DEFAULT_CATEGORIES);
-          setHoldings(savedHoldings ? JSON.parse(savedHoldings) : [
-            { symbol: 'AAPL', shares: 5, averageBuyPrice: 180.00, totalCost: 900.00 },
-            { symbol: 'NVDA', shares: 2, averageBuyPrice: 850.00, totalCost: 1700.00 },
-          ]);
-          setInvestmentTransactions(savedInvTx ? JSON.parse(savedInvTx) : [
-            { id: 'inv-1', symbol: 'AAPL', type: 'buy', shares: 5, price: 180.00, date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() },
-            { id: 'inv-2', symbol: 'NVDA', type: 'buy', shares: 2, price: 850.00, date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
-          ]);
+          setHoldings(savedHoldings ? JSON.parse(savedHoldings) : []);
+          setInvestmentTransactions(savedInvTx ? JSON.parse(savedInvTx) : []);
           setFinnhubApiKey(savedKey || '');
           setTheme(savedTheme || 'light-aero');
         } catch (err) {
           console.error('Error restoring guest local storage data:', err);
         }
+        setIsGuestDataLoaded(true); // Re-enable guest local storage persistence
       }
       setLoadingAuth(false);
     });
@@ -263,42 +248,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await signOut(auth);
   };
 
-  // Persistence - Only write to guest LocalStorage if the user is not authenticated.
+  // Persistence - Only write to guest LocalStorage if the user is not authenticated and guest data has finished loading.
   useEffect(() => {
-    if (user) return;
+    if (user || !isGuestDataLoaded) return;
     localStorage.setItem('nl_balance', balance.toString());
-  }, [balance, user]);
+  }, [balance, user, isGuestDataLoaded]);
 
   useEffect(() => {
-    if (user) return;
+    if (user || !isGuestDataLoaded) return;
     localStorage.setItem('nl_transactions', JSON.stringify(transactions));
-  }, [transactions, user]);
+  }, [transactions, user, isGuestDataLoaded]);
 
   useEffect(() => {
-    if (user) return;
+    if (user || !isGuestDataLoaded) return;
     localStorage.setItem('nl_categories', JSON.stringify(budgetCategories));
-  }, [budgetCategories, user]);
+  }, [budgetCategories, user, isGuestDataLoaded]);
 
   useEffect(() => {
-    if (user) return;
+    if (user || !isGuestDataLoaded) return;
     localStorage.setItem('nl_holdings', JSON.stringify(holdings));
-  }, [holdings, user]);
+  }, [holdings, user, isGuestDataLoaded]);
 
   useEffect(() => {
-    if (user) return;
+    if (user || !isGuestDataLoaded) return;
     localStorage.setItem('nl_inv_transactions', JSON.stringify(investmentTransactions));
-  }, [investmentTransactions, user]);
+  }, [investmentTransactions, user, isGuestDataLoaded]);
 
   useEffect(() => {
-    if (user) return;
+    if (user || !isGuestDataLoaded) return;
     localStorage.setItem('nl_finnhub_key', finnhubApiKey);
-  }, [finnhubApiKey, user]);
+  }, [finnhubApiKey, user, isGuestDataLoaded]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    if (user) return;
+    if (user || !isGuestDataLoaded) return;
     localStorage.setItem('nl_theme', theme);
-  }, [theme, user]);
+  }, [theme, user, isGuestDataLoaded]);
 
   // Market Price Simulation - Only run if no Finnhub API Key is active
   useEffect(() => {
@@ -589,7 +574,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const resetProfile = () => {
-    setBalanceState(10000);
+    setBalanceState(0);
     setTransactions([]);
     setBudgetCategories(DEFAULT_CATEGORIES.map(c => ({ ...c, spent: 0 })));
     setHoldings([]);

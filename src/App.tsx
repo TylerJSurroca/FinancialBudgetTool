@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Sidebar } from './components/Sidebar';
 import { TickerTape } from './components/TickerTape';
@@ -447,10 +447,114 @@ function Dashboard() {
   );
 }
 
+function AppContent() {
+  const { user, loadingAuth, signInWithGoogle, isFirebaseConfigured } = useApp();
+  const [skipWelcome, setSkipWelcome] = useState<boolean>(() => {
+    return sessionStorage.getItem('nl_skip_welcome') === 'true';
+  });
+
+  // Reset skipWelcome if user logs out (transition from logged-in to logged-out)
+  const [prevUser, setPrevUser] = useState<any>(user);
+  useEffect(() => {
+    if (prevUser && !user) {
+      sessionStorage.removeItem('nl_skip_welcome');
+      setSkipWelcome(false);
+    }
+    setPrevUser(user);
+  }, [user, prevUser]);
+
+  if (loadingAuth) {
+    return (
+      <div className="welcome-loading">
+        <div className="logo-orb loading-orb">
+          <div className="logo-orb-reflection"></div>
+        </div>
+        <p style={{ fontSize: '15px', fontWeight: '500', color: 'var(--text-secondary)' }}>Loading Workspace...</p>
+      </div>
+    );
+  }
+
+  // Show Welcome splash screen if not authenticated and haven't chosen guest skip
+  if (!user && !skipWelcome) {
+    return (
+      <div className="welcome-screen-container">
+        {/* Background animated bubbles */}
+        <div className="bg-bubbles">
+          <div className="bg-bubble bg-bubble-1"></div>
+          <div className="bg-bubble bg-bubble-2"></div>
+          <div className="bg-bubble bg-bubble-3"></div>
+        </div>
+
+        <div className="welcome-card glass-card">
+          <div className="welcome-logo-section">
+            <div className="logo-orb welcome-orb">
+              <div className="logo-orb-reflection"></div>
+            </div>
+            <h1 className="welcome-title">Nexus Ledger</h1>
+            <p className="welcome-subtitle">Sleek, secure financial management & investment command center.</p>
+          </div>
+
+          <div className="welcome-features-list">
+            <div className="welcome-feature-item">
+              <span className="feature-icon">☁️</span>
+              <div className="feature-text">
+                <h3>Cloud Synchronization</h3>
+                <p>Sync your transactions, watchlists, and budgets securely using Google Account Auth.</p>
+              </div>
+            </div>
+            <div className="welcome-feature-item">
+              <span className="feature-icon">🌱</span>
+              <div className="feature-text">
+                <h3>Liquidity & Budget Planner</h3>
+                <p>Track cash flow, set category limits, and view real-time expense progress indicators.</p>
+              </div>
+            </div>
+            <div className="welcome-feature-item">
+              <span className="feature-icon">📈</span>
+              <div className="feature-text">
+                <h3>Asset Watcher</h3>
+                <p>Monitor real-time simulated stock quotes or connect to Finnhub for live updates.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="welcome-actions-group">
+            {isFirebaseConfigured && (
+              <button className="btn-glossy welcome-login-btn" onClick={signInWithGoogle}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12.24 10.285V13.4h6.887C18.2 15.614 15.645 18 12.24 18c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.7 0 3.3.6 4.6 1.8l2.4-2.4C17.3 1.6 14.9 1 12.24 1 6.58 1 2 5.58 2 11.24s4.58 10.24 10.24 10.24c5.79 0 10.24-4.06 10.24-10.24 0-.69-.08-1.35-.22-1.95H12.24z"/>
+                </svg>
+                Sign In with Google
+              </button>
+            )}
+            <button 
+              className="btn-glossy btn-guest" 
+              onClick={() => {
+                sessionStorage.setItem('nl_skip_welcome', 'true');
+                setSkipWelcome(true);
+              }}
+            >
+              Continue as Guest
+            </button>
+          </div>
+
+          <p className="welcome-footer-note">
+            {isFirebaseConfigured 
+              ? "Guest mode saves data locally in your browser. Sign in to sync across devices." 
+              : "Firebase credentials missing. Currently running in Local Storage Mode."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return <Dashboard />;
+}
+
 export default function App() {
   return (
     <AppProvider>
-      <Dashboard />
+      <AppContent />
     </AppProvider>
   );
 }
