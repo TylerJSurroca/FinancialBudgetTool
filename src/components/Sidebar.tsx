@@ -58,11 +58,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
               <span className="profile-name">Guest Profile</span>
               <span className="profile-role">Local Storage Mode</span>
             </div>
-            {isFirebaseConfigured && (
-              <button className="profile-login-btn" onClick={signInWithGoogle} title="Log In with Google">
-                🔑
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              {isFirebaseConfigured && (
+                <button className="profile-login-btn" onClick={signInWithGoogle} title="Log In with Google">
+                  🔑
+                </button>
+              )}
+              <button 
+                className="profile-logout-btn" 
+                onClick={() => {
+                  sessionStorage.removeItem('nl_skip_welcome');
+                  window.location.reload();
+                }} 
+                title="Exit Guest Mode"
+              >
+                🚪
               </button>
-            )}
+            </div>
           </div>
         )}
       </div>

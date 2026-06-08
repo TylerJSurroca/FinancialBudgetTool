@@ -184,17 +184,30 @@ export const SettingsModule: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <button 
-                  type="button"
-                  className="btn-glossy" 
-                  onClick={signInWithGoogle} 
-                  style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12.24 10.285V13.4h6.887C18.2 15.614 15.645 18 12.24 18c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.7 0 3.3.6 4.6 1.8l2.4-2.4C17.3 1.6 14.9 1 12.24 1 6.58 1 2 5.58 2 11.24s4.58 10.24 10.24 10.24c5.79 0 10.24-4.06 10.24-10.24 0-.69-.08-1.35-.22-1.95H12.24z"/>
-                  </svg>
-                  Sign In with Google
-                </button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <button 
+                    type="button"
+                    className="btn-glossy" 
+                    onClick={signInWithGoogle} 
+                    style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12.24 10.285V13.4h6.887C18.2 15.614 15.645 18 12.24 18c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.7 0 3.3.6 4.6 1.8l2.4-2.4C17.3 1.6 14.9 1 12.24 1 6.58 1 2 5.58 2 11.24s4.58 10.24 10.24 10.24c5.79 0 10.24-4.06 10.24-10.24 0-.69-.08-1.35-.22-1.95H12.24z"/>
+                    </svg>
+                    Sign In with Google
+                  </button>
+                  <button 
+                    type="button"
+                    className="btn-glossy btn-guest" 
+                    onClick={() => {
+                      sessionStorage.removeItem('nl_skip_welcome');
+                      window.location.reload();
+                    }}
+                    style={{ width: '100%', fontSize: '13px', padding: '10px 16px' }}
+                  >
+                    Exit Guest Mode
+                  </button>
+                </div>
               )}
             </div>
           )}
