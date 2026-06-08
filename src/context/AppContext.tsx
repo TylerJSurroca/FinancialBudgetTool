@@ -245,9 +245,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const signInWithGoogle = async () => {
     if (!auth) {
-      throw new Error('Firebase Authentication is not configured. Please supply keys in .env');
+      alert('Firebase Authentication is not configured. Please supply keys in your .env file.');
+      return;
     }
-    await signInWithPopup(auth, googleProvider);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err: any) {
+      console.error('Sign-in failed:', err);
+      if (err.code !== 'auth/popup-closed-by-user') {
+        alert(`Authentication failed: ${err.message || err}`);
+      }
+    }
   };
 
   const logout = async () => {
