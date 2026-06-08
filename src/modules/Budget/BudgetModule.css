@@ -32,10 +32,10 @@
 }
 
 .balance-display {
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--glass-bg);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--glass-border);
   padding: 12px 24px;
   border-radius: 16px;
   text-align: right;
@@ -67,7 +67,7 @@
 .balance-amount {
   font-size: 26px;
   font-weight: 750;
-  background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+  background: var(--summary-grad);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -187,8 +187,8 @@
 .form-input, .form-select {
   padding: 10px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
   color: var(--text-primary);
   font-size: 14px;
   font-family: inherit;
@@ -199,7 +199,7 @@
 }
 
 .form-input:focus, .form-select:focus {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.12);
   border-color: var(--primary-blue);
   box-shadow: 0 0 10px rgba(0, 168, 232, 0.25);
 }
@@ -221,9 +221,9 @@
   height: 38px;
   padding: 2px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--input-border);
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--input-bg);
   box-sizing: border-box;
 }
 
@@ -489,9 +489,9 @@
 
 .table-container {
   overflow-x: auto;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--panel-border-translucent);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--panel-bg-translucent);
   position: relative;
   z-index: 2;
 }
@@ -505,16 +505,16 @@
 }
 
 .ledger-table th {
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--table-header-bg);
   color: var(--text-primary);
   padding: 12px 16px;
   font-weight: 600;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  border-bottom: 1px solid var(--panel-border-translucent);
 }
 
 .ledger-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid var(--glass-border);
   color: var(--text-secondary);
 }
 
@@ -527,7 +527,7 @@
 }
 
 .ledger-table tr:hover td {
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--table-row-hover);
 }
 
 .tx-description {
@@ -572,14 +572,14 @@
 }
 
 .type-tag.expense {
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--input-bg);
   color: var(--text-secondary);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--input-border);
 }
 
 .delete-btn {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   color: var(--text-secondary);
   cursor: pointer;
   padding: 6px 12px;
@@ -621,8 +621,8 @@
 .page-btn {
   padding: 6px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 550;
@@ -631,7 +631,7 @@
 }
 
 .page-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.12);
   border-color: var(--primary-blue);
   color: var(--accent-blue);
 }

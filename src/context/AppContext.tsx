@@ -1,5 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { Transaction, BudgetCategory, StockQuote, Holding, InvestmentTransaction } from '../types';
+import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
+import type { User } from 'firebase/auth';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { auth, db, googleProvider, isFirebaseConfigured } from '../config/firebase';
 
 interface AppContextProps {
   balance: number;
@@ -30,6 +34,11 @@ interface AppContextProps {
     finnhubApiKey: string;
     theme?: string;
   }) => void;
+  user: User | null;
+  loadingAuth: boolean;
+  signInWithGoogle: () => Promise<void>;
+  logout: () => Promise<void>;
+  isFirebaseConfigured: boolean;
 }
 
 const AppContext = createContext<AppContextProps | undefined>(undefined);
@@ -128,6 +137,123 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const [marketStocks, setMarketStocks] = useState<Record<string, StockQuote>>(INITIAL_STOCKS);
+
+  // Auth & cloud sync states
+  const [user, setUser] = useState<User | null>(null);
+  const [loadingAuth, setLoadingAuth] = useState<boolean>(true);
+
+  // Authentication state listener
+  useEffect(() => {
+    if (!auth) {
+      setLoadingAuth(false);
+      return;
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setLoadingAuth(true);
+      if (currentUser) {
+        setUser(currentUser);
+        const firestoreDb = db;
+        if (firestoreDb) {
+          try {
+            const userDocRef = doc(firestoreDb, 'users', currentUser.uid);
+            const docSnap = await getDoc(userDocRef);
+            if (docSnap.exists()) {
+              const data = docSnap.data();
+              if (typeof data.balance === 'number') setBalanceState(data.balance);
+              if (Array.isArray(data.transactions)) setTransactions(data.transactions);
+              if (Array.isArray(data.budgetCategories)) setBudgetCategories(data.budgetCategories);
+              if (Array.isArray(data.holdings)) setHoldings(data.holdings);
+              if (Array.isArray(data.investmentTransactions)) setInvestmentTransactions(data.investmentTransactions);
+              if (typeof data.finnhubApiKey === 'string') setFinnhubApiKey(data.finnhubApiKey);
+              if (typeof data.theme === 'string') setTheme(data.theme);
+            } else {
+              // Populate new cloud profile with existing guest data
+              await setDoc(userDocRef, {
+                balance,
+                transactions,
+                budgetCategories,
+                holdings,
+                investmentTransactions,
+                finnhubApiKey,
+                theme
+              });
+            }
+          } catch (err) {
+            console.error('Error fetching user document from Firestore:', err);
+          }
+        }
+      } else {
+        setUser(null);
+        // Restore guest user data from LocalStorage
+        try {
+          const savedBalance = localStorage.getItem('nl_balance');
+          const savedTx = localStorage.getItem('nl_transactions');
+          const savedCat = localStorage.getItem('nl_categories');
+          const savedHoldings = localStorage.getItem('nl_holdings');
+          const savedInvTx = localStorage.getItem('nl_inv_transactions');
+          const savedKey = localStorage.getItem('nl_finnhub_key');
+          const savedTheme = localStorage.getItem('nl_theme');
+
+          setBalanceState(savedBalance ? parseFloat(savedBalance) : 10000);
+          setTransactions(savedTx ? JSON.parse(savedTx) : INITIAL_TRANSACTIONS);
+          setBudgetCategories(savedCat ? JSON.parse(savedCat) : DEFAULT_CATEGORIES);
+          setHoldings(savedHoldings ? JSON.parse(savedHoldings) : [
+            { symbol: 'AAPL', shares: 5, averageBuyPrice: 180.00, totalCost: 900.00 },
+            { symbol: 'NVDA', shares: 2, averageBuyPrice: 850.00, totalCost: 1700.00 },
+          ]);
+          setInvestmentTransactions(savedInvTx ? JSON.parse(savedInvTx) : [
+            { id: 'inv-1', symbol: 'AAPL', type: 'buy', shares: 5, price: 180.00, date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() },
+            { id: 'inv-2', symbol: 'NVDA', type: 'buy', shares: 2, price: 850.00, date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
+          ]);
+          setFinnhubApiKey(savedKey || '');
+          setTheme(savedTheme || 'light-aero');
+        } catch (err) {
+          console.error('Error restoring guest local storage data:', err);
+        }
+      }
+      setLoadingAuth(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Debounced cloud sync on state updates
+  useEffect(() => {
+    const firestoreDb = db;
+    if (!user || !firestoreDb) return;
+
+    const saveData = async () => {
+      try {
+        await setDoc(doc(firestoreDb, 'users', user.uid), {
+          balance,
+          transactions,
+          budgetCategories,
+          holdings,
+          investmentTransactions,
+          finnhubApiKey,
+          theme
+        });
+      } catch (err) {
+        console.error('Error saving data to Firestore:', err);
+      }
+    };
+
+    const timer = setTimeout(saveData, 1000);
+    return () => clearTimeout(timer);
+  }, [balance, transactions, budgetCategories, holdings, investmentTransactions, finnhubApiKey, theme, user]);
+
+  const signInWithGoogle = async () => {
+    if (!auth) {
+      throw new Error('Firebase Authentication is not configured. Please supply keys in .env');
+    }
+    await signInWithPopup(auth, googleProvider);
+  };
+
+  const logout = async () => {
+    if (!auth) return;
+    await signOut(auth);
+  };
 
   // Persistence
   useEffect(() => {
@@ -510,6 +636,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateTheme,
         resetProfile,
         importProfile,
+        user,
+        loadingAuth,
+        signInWithGoogle,
+        logout,
+        isFirebaseConfigured,
       }}
     >
       {children}

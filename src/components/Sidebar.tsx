@@ -7,7 +7,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
-  const { balance } = useApp();
+  const { balance, user, signInWithGoogle, logout, isFirebaseConfigured } = useApp();
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: '📊' },
@@ -30,6 +30,41 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
           <span className="status-dot"></span>
           Live Sync Active
         </div>
+      </div>
+
+      {/* User profile card */}
+      <div className="sidebar-profile-card">
+        {user ? (
+          <div className="profile-layout">
+            <img 
+              src={user.photoURL || `https://api.dicebear.com/7.x/bottts/svg?seed=${user.uid}`} 
+              alt="Avatar" 
+              className="profile-avatar" 
+            />
+            <div className="profile-details">
+              <span className="profile-name" title={user.displayName || 'Google User'}>
+                {user.displayName || 'Google User'}
+              </span>
+              <span className="profile-role">Cloud Sync Active</span>
+            </div>
+            <button className="profile-logout-btn" onClick={logout} title="Sign Out">
+              🚪
+            </button>
+          </div>
+        ) : (
+          <div className="profile-layout">
+            <div className="profile-avatar guest">👤</div>
+            <div className="profile-details">
+              <span className="profile-name">Guest Profile</span>
+              <span className="profile-role">Local Storage Mode</span>
+            </div>
+            {isFirebaseConfigured && (
+              <button className="profile-login-btn" onClick={signInWithGoogle} title="Log In with Google">
+                🔑
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <nav className="sidebar-nav">

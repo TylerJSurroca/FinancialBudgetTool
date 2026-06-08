@@ -16,6 +16,10 @@ export const SettingsModule: React.FC = () => {
     updateTheme,
     resetProfile,
     importProfile,
+    user,
+    signInWithGoogle,
+    logout,
+    isFirebaseConfigured,
   } = useApp();
 
   const [newBalance, setNewBalance] = useState<string>(balance.toString());
@@ -135,6 +139,67 @@ export const SettingsModule: React.FC = () => {
       </div>
 
       <div className="settings-grid">
+        {/* Card: Google Account Cloud Sync */}
+        <div className="glass-card settings-card" style={{ borderTop: '4px solid var(--primary-teal)' }}>
+          <h3 className="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M12 2a10 10 0 0 0-7.07 17.07A10 10 0 1 0 19.07 4.93 9.93 9.93 0 0 0 12 2zm0 18a8 8 0 1 1 5.66-13.66A8 8 0 0 1 12 20z"/>
+              <path d="M12 6a4 4 0 1 0 4 4 4 4 0 0 0-4-4zm0 6a2 2 0 1 1 2-2 2 2 0 0 1-2 2zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            Cloud Account Sync
+          </h3>
+          
+          {!isFirebaseConfigured ? (
+            <div className="connection-status-panel error" style={{ padding: '12px', borderRadius: '10px', fontSize: '13px' }}>
+              <strong style={{ display: 'block', marginBottom: '6px' }}>⚠️ Cloud Sync is Unconfigured</strong>
+              To enable secure cloud backups and Google sign-in:
+              <ol style={{ paddingLeft: '20px', margin: '8px 0', lineHeight: '1.4' }}>
+                <li>Create a project on the <a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-blue)', textDecoration: 'underline' }}>Firebase Console</a>.</li>
+                <li>Add a Web App to get your config parameters.</li>
+                <li>Create a <code>.env</code> file in your project root using the templates in <code>.env.example</code>.</li>
+                <li>Restart the development server.</li>
+              </ol>
+              Currently falling back to local storage browser cache.
+            </div>
+          ) : (
+            <div>
+              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+                Link your Google account to automatically store transaction logs, budgets, and stock holdings in Firestore.
+              </p>
+              {user ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(0, 200, 83, 0.08)', padding: '12px', borderRadius: '12px', border: '1px solid rgba(0, 200, 83, 0.15)' }}>
+                    <img 
+                      src={user.photoURL || `https://api.dicebear.com/7.x/bottts/svg?seed=${user.uid}`} 
+                      alt="User photo" 
+                      style={{ width: '40px', height: '40px', borderRadius: '50%', border: '1px solid var(--primary-teal)' }} 
+                    />
+                    <div style={{ textAlign: 'left' }}>
+                      <div style={{ fontWeight: '700', fontSize: '14px', color: 'var(--text-primary)' }}>{user.displayName || 'Google User'}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{user.email}</div>
+                    </div>
+                  </div>
+                  <button className="btn-glossy btn-danger" onClick={logout} style={{ width: '100%' }}>
+                    Disconnect Google Account
+                  </button>
+                </div>
+              ) : (
+                <button 
+                  type="button"
+                  className="btn-glossy" 
+                  onClick={signInWithGoogle} 
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.24 10.285V13.4h6.887C18.2 15.614 15.645 18 12.24 18c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.7 0 3.3.6 4.6 1.8l2.4-2.4C17.3 1.6 14.9 1 12.24 1 6.58 1 2 5.58 2 11.24s4.58 10.24 10.24 10.24c5.79 0 10.24-4.06 10.24-10.24 0-.69-.08-1.35-.22-1.95H12.24z"/>
+                  </svg>
+                  Sign In with Google
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
         {/* Card 1: Available Liquidity direct override */}
         <div className="glass-card settings-card">
           <h3 className="card-title">
