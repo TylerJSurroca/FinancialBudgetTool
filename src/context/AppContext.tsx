@@ -263,35 +263,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await signOut(auth);
   };
 
-  // Persistence
+  // Persistence - Only write to guest LocalStorage if the user is not authenticated.
   useEffect(() => {
+    if (user) return;
     localStorage.setItem('nl_balance', balance.toString());
-  }, [balance]);
+  }, [balance, user]);
 
   useEffect(() => {
+    if (user) return;
     localStorage.setItem('nl_transactions', JSON.stringify(transactions));
-  }, [transactions]);
+  }, [transactions, user]);
 
   useEffect(() => {
+    if (user) return;
     localStorage.setItem('nl_categories', JSON.stringify(budgetCategories));
-  }, [budgetCategories]);
+  }, [budgetCategories, user]);
 
   useEffect(() => {
+    if (user) return;
     localStorage.setItem('nl_holdings', JSON.stringify(holdings));
-  }, [holdings]);
+  }, [holdings, user]);
 
   useEffect(() => {
+    if (user) return;
     localStorage.setItem('nl_inv_transactions', JSON.stringify(investmentTransactions));
-  }, [investmentTransactions]);
+  }, [investmentTransactions, user]);
 
   useEffect(() => {
+    if (user) return;
     localStorage.setItem('nl_finnhub_key', finnhubApiKey);
-  }, [finnhubApiKey]);
+  }, [finnhubApiKey, user]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    if (user) return;
     localStorage.setItem('nl_theme', theme);
-  }, [theme]);
+  }, [theme, user]);
 
   // Market Price Simulation - Only run if no Finnhub API Key is active
   useEffect(() => {
